@@ -36,6 +36,12 @@ public final class VoidexModules {
             ModuleCategory.HUD
     ) { };
 
+    public static final Module SPEED = new Module(
+            "Speed",
+            "Displays your horizontal movement speed in blocks per second.",
+            ModuleCategory.HUD
+    ) { };
+
     public static final Module FACING = new Module(
             "Facing",
             "Displays the direction your player is facing.",
@@ -85,6 +91,7 @@ public final class VoidexModules {
         MANAGER.register(COORDINATES);
         MANAGER.register(ARMOR_STATUS);
         MANAGER.register(FOOD_STATS);
+        MANAGER.register(SPEED);
         MANAGER.register(FACING);
         MANAGER.register(CLOCK);
         MANAGER.register(FULLBRIGHT);
