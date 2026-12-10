@@ -37,7 +37,7 @@ public final class VoidexScreen extends Screen {
         for (ModuleCategory category : ModuleCategory.values()) {
             ModuleCategory target = category;
             this.addRenderableWidget(Button.builder(
-                    Component.literal((target == selectedCategory ? "◆  " : "   ") + target.getDisplayName()),
+                    Component.literal((target == selectedCategory ? "◆  " : "   ") + target.getDisplayName() + "  " + enabledCount(target) + "/" + VoidexModules.MANAGER.getModules(target).size()),
                     button -> this.minecraft.gui.setScreen(new VoidexScreen(target))
             ).bounds(left + 10, categoryY, sidebarWidth - 18, 22).build());
             categoryY += 29;
@@ -47,7 +47,7 @@ public final class VoidexScreen extends Screen {
         int moduleY = top + 72;
         for (Module module : modules) {
             this.addRenderableWidget(Button.builder(
-                    Component.literal(module.getName() + "     " + (module.isEnabled() ? "ON" : "OFF")),
+                    Component.literal(module.getName() + "     " + (module.isEnabled() ? "● ON" : "○ OFF")),
                     button -> {
                         module.toggle();
                         this.minecraft.gui.setScreen(new VoidexScreen(selectedCategory));
@@ -84,7 +84,7 @@ public final class VoidexScreen extends Screen {
 
         int contentX = left + sidebarWidth + 18;
         graphics.text(this.font, Component.literal(selectedCategory.getDisplayName().toUpperCase()), contentX, top + 20, 0xFFFFFFFF, true);
-        graphics.text(this.font, Component.literal("Click a module to toggle it"), contentX, top + 37, 0xFFAAA6B8, false);
+        graphics.text(this.font, Component.literal(enabledCount(selectedCategory) + " ACTIVE  /  " + modulesCount(selectedCategory) + " MODULES"), contentX, top + 37, 0xFFAAA6B8, false);
 
         List<Module> modules = VoidexModules.MANAGER.getModules(selectedCategory);
         int rowY = top + 101;
