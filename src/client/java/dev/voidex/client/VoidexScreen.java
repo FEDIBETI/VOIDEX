@@ -1,10 +1,14 @@
 package dev.voidex.client;
 
+import dev.voidex.module.Module;
 import dev.voidex.module.ModuleCategory;
+import dev.voidex.module.VoidexModules;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+
+import java.util.List;
 
 public final class VoidexScreen extends Screen {
     private static final int PURPLE = 0xFF9B5CFF;
@@ -39,6 +43,19 @@ public final class VoidexScreen extends Screen {
             categoryY += 29;
         }
 
+        List<Module> modules = VoidexModules.MANAGER.getModules(selectedCategory);
+        int moduleY = top + 72;
+        for (Module module : modules) {
+            this.addRenderableWidget(Button.builder(
+                    Component.literal(module.getName() + "     " + (module.isEnabled() ? "ON" : "OFF")),
+                    button -> {
+                        module.toggle();
+                        this.minecraft.gui.setScreen(new VoidexScreen(selectedCategory));
+                    }
+            ).bounds(left + sidebarWidth + 18, moduleY, panelWidth - sidebarWidth - 34, 24).build());
+            moduleY += 34;
+        }
+
         this.addRenderableWidget(Button.builder(
                 Component.literal("Done"),
                 button -> this.onClose()
@@ -67,15 +84,17 @@ public final class VoidexScreen extends Screen {
 
         int contentX = left + sidebarWidth + 18;
         graphics.text(this.font, Component.literal(selectedCategory.getDisplayName().toUpperCase()), contentX, top + 20, 0xFFFFFFFF, true);
-        graphics.text(this.font, Component.literal("Configure your client modules"), contentX, top + 37, 0xFFAAA6B8, false);
+        graphics.text(this.font, Component.literal("Click a module to toggle it"), contentX, top + 37, 0xFFAAA6B8, false);
 
-        int cardTop = top + 68;
-        int cardRight = left + panelWidth - 16;
-        graphics.fill(contentX, cardTop, cardRight, cardTop + 66, 0xFF22212D);
-        graphics.fill(contentX, cardTop, contentX + 2, cardTop + 66, PURPLE);
-        graphics.text(this.font, Component.literal("MODULE FRAMEWORK"), contentX + 12, cardTop + 12, 0xFFEDEAF5, false);
-        graphics.text(this.font, Component.literal("Ready for feature registration"), contentX + 12, cardTop + 31, 0xFFAAA6B8, false);
-        graphics.text(this.font, Component.literal("More modules are being added next."), contentX + 12, cardTop + 46, 0xFF8E899D, false);
+        List<Module> modules = VoidexModules.MANAGER.getModules(selectedCategory);
+        int rowY = top + 101;
+        for (Module module : modules) {
+            graphics.text(this.font, Component.literal(module.getDescription()), contentX + 2, rowY, 0xFFAAA6B8, false);
+            rowY += 34;
+        }
+        if (modules.isEmpty()) {
+            graphics.text(this.font, Component.literal("No modules in this category yet."), contentX + 2, top + 82, 0xFFAAA6B8, false);
+        }
 
         graphics.text(this.font, Component.literal("RCTRL  •  TOGGLE MENU"), left + 16, top + panelHeight - 22, 0xFF777183, false);
     }
