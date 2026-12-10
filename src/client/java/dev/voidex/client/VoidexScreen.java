@@ -5,6 +5,7 @@ import dev.voidex.module.ModuleCategory;
 import dev.voidex.module.VoidexModules;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -52,8 +53,9 @@ public final class VoidexScreen extends Screen {
                         module.toggle();
                         this.minecraft.gui.setScreen(new VoidexScreen(selectedCategory));
                     }
-            ).bounds(left + sidebarWidth + 18, moduleY, panelWidth - sidebarWidth - 34, 24).build());
-            moduleY += 34;
+            ).tooltip(Tooltip.create(Component.literal(module.getDescription())))
+             .bounds(left + sidebarWidth + 18, moduleY, panelWidth - sidebarWidth - 34, 22).build());
+            moduleY += 25;
         }
 
         this.addRenderableWidget(Button.builder(
@@ -64,19 +66,20 @@ public final class VoidexScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
-
         int panelWidth = Math.min(500, this.width - 24);
         int panelHeight = Math.min(310, this.height - 24);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
         int sidebarWidth = Math.min(126, panelWidth / 3);
 
+        // Paint the window first so it never covers the interactive widgets.
         graphics.fill(left - 2, top - 2, left + panelWidth + 2, top + panelHeight + 2, 0xAA9B5CFF);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, PANEL);
         graphics.fill(left, top, left + sidebarWidth, top + panelHeight, SIDEBAR);
         graphics.fill(left, top, left + panelWidth, top + 3, PURPLE);
         graphics.fill(left + sidebarWidth, top + 48, left + sidebarWidth + 1, top + panelHeight - 12, 0x553F3F50);
+
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, Component.literal("VOIDEX"), left + 16, top + 15, 0xFFFFFFFF, true);
         graphics.text(this.font, Component.literal("CLIENT  /  26.3"), left + 16, top + 31, 0xFFAAA6B8, false);
@@ -86,13 +89,7 @@ public final class VoidexScreen extends Screen {
         graphics.text(this.font, Component.literal(selectedCategory.getDisplayName().toUpperCase()), contentX, top + 20, 0xFFFFFFFF, true);
         graphics.text(this.font, Component.literal(enabledCount(selectedCategory) + " ACTIVE  /  " + modulesCount(selectedCategory) + " MODULES"), contentX, top + 37, 0xFFAAA6B8, false);
 
-        List<Module> modules = VoidexModules.MANAGER.getModules(selectedCategory);
-        int rowY = top + 101;
-        for (Module module : modules) {
-            graphics.text(this.font, Component.literal(module.getDescription()), contentX + 2, rowY, 0xFFAAA6B8, false);
-            rowY += 34;
-        }
-        if (modules.isEmpty()) {
+        if (VoidexModules.MANAGER.getModules(selectedCategory).isEmpty()) {
             graphics.text(this.font, Component.literal("No modules in this category yet."), contentX + 2, top + 82, 0xFFAAA6B8, false);
         }
 
