@@ -36,6 +36,12 @@ public final class VoidexModules {
             ModuleCategory.HUD
     ) { };
 
+    public static final Module FACING = new Module(
+            "Facing",
+            "Displays the direction your player is facing.",
+            ModuleCategory.HUD
+    ) { };
+
     public static final Module CLOCK = new Module(
             "Clock",
             "Displays the current local time on your HUD.",
@@ -79,6 +85,7 @@ public final class VoidexModules {
         MANAGER.register(COORDINATES);
         MANAGER.register(ARMOR_STATUS);
         MANAGER.register(FOOD_STATS);
+        MANAGER.register(FACING);
         MANAGER.register(CLOCK);
         MANAGER.register(FULLBRIGHT);
     }
