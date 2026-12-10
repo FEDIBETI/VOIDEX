@@ -12,6 +12,12 @@ public final class VoidexModules {
             ModuleCategory.HUD
     ) { };
 
+    public static final Module PING = new Module(
+            "Ping",
+            "Displays your current server latency in milliseconds.",
+            ModuleCategory.HUD
+    ) { };
+
     public static final Module COORDINATES = new Module(
             "Coordinates",
             "Displays your current X, Y and Z position.",
@@ -63,6 +69,7 @@ public final class VoidexModules {
         }
 
         MANAGER.register(FPS);
+        MANAGER.register(PING);
         MANAGER.register(COORDINATES);
         MANAGER.register(ARMOR_STATUS);
         MANAGER.register(FOOD_STATS);
