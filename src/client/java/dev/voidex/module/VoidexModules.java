@@ -15,6 +15,18 @@ public final class VoidexModules {
             ModuleCategory.HUD
     ) { };
 
+    public static final Module ARMOR_STATUS = new Module(
+            "Armor Status",
+            "Shows equipped armor and remaining durability.",
+            ModuleCategory.HUD
+    ) { };
+
+    public static final Module FOOD_STATS = new Module(
+            "Food Stats",
+            "Shows hunger and saturation values.",
+            ModuleCategory.HUD
+    ) { };
+
     private VoidexModules() {
     }
 
@@ -25,5 +37,7 @@ public final class VoidexModules {
 
         MANAGER.register(FPS);
         MANAGER.register(COORDINATES);
+        MANAGER.register(ARMOR_STATUS);
+        MANAGER.register(FOOD_STATS);
     }
 }
