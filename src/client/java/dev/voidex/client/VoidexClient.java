@@ -113,6 +113,14 @@ public final class VoidexClient implements ClientModInitializer {
             }
         }
 
+        if (VoidexModules.SPEED.isEnabled()) {
+            var movement = client.player.getDeltaMovement();
+            double blocksPerSecond = Math.sqrt(movement.x * movement.x + movement.z * movement.z) * 20.0;
+            String speed = String.format(java.util.Locale.ROOT, "%.2f", blocksPerSecond);
+            drawHudLine(graphics, "SPEED  " + speed + " m/s", y, 140);
+            y += 17;
+        }
+
         if (VoidexModules.FACING.isEnabled()) {
             String facing = client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
             drawHudLine(graphics, "FACING  " + facing, y, 125);
