@@ -9,6 +9,7 @@ VOIDEX keeps a handful of useful readouts on screen and puts their switches in o
 - [Installation](Installation.md)
 - [Using the ClickGUI](ClickGUI.md)
 - [Module guide](Modules.md)
+- [Version history](Version-History.md)
 - [Troubleshooting](Troubleshooting.md)
 
 ## At a glance
