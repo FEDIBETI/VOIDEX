@@ -10,6 +10,7 @@
   },
   "license": "All-Rights-Reserved",
   "environment": "client",
+  "icon": "assets/voidex/icon.png",
   "entrypoints": {
     "client": [
       "dev.voidex.client.VoidexClient"
