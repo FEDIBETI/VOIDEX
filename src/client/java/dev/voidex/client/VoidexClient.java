@@ -20,7 +20,7 @@ public final class VoidexClient implements ClientModInitializer {
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.voidex.open_gui",
-                    InputConstants.Type.KEYSYM,
+                    InputConstants.Type.KEYBOARD,
                     InputConstants.KEY_RIGHT_CONTROL,
                     CATEGORY
             )
