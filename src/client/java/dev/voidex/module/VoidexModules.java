@@ -1,7 +1,10 @@
 package dev.voidex.module;
 
+import net.minecraft.client.Minecraft;
+
 public final class VoidexModules {
     public static final ModuleManager MANAGER = new ModuleManager();
+    private static Double previousGamma;
 
     public static final Module FPS = new Module(
             "FPS",
@@ -27,6 +30,30 @@ public final class VoidexModules {
             ModuleCategory.HUD
     ) { };
 
+    public static final Module FULLBRIGHT = new Module(
+            "Fullbright",
+            "Temporarily sets Minecraft brightness to its maximum.",
+            ModuleCategory.VISUALS
+    ) {
+        @Override
+        protected void onEnable() {
+            Minecraft client = Minecraft.getInstance();
+            if (client != null) {
+                previousGamma = client.options.gamma().get();
+                client.options.gamma().set(1.0);
+            }
+        }
+
+        @Override
+        protected void onDisable() {
+            Minecraft client = Minecraft.getInstance();
+            if (client != null && previousGamma != null) {
+                client.options.gamma().set(previousGamma);
+                previousGamma = null;
+            }
+        }
+    };
+
     private VoidexModules() {
     }
 
@@ -39,5 +66,6 @@ public final class VoidexModules {
         MANAGER.register(COORDINATES);
         MANAGER.register(ARMOR_STATUS);
         MANAGER.register(FOOD_STATS);
+        MANAGER.register(FULLBRIGHT);
     }
 }
