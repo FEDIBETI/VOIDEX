@@ -113,6 +113,12 @@ public final class VoidexClient implements ClientModInitializer {
             }
         }
 
+        if (VoidexModules.CLOCK.isEnabled()) {
+            String time = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+            drawHudLine(graphics, "TIME  " + time, y, 105);
+            y += 17;
+        }
+
         if (VoidexModules.FOOD_STATS.isEnabled()) {
             var food = client.player.getFoodData();
             String hunger = "FOOD  " + food.getFoodLevel() + "/20";
