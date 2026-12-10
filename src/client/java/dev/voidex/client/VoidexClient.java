@@ -30,11 +30,14 @@ public final class VoidexClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_GUI.consumeClick()) {
-                LOGGER.info("VOIDEX ClickGUI key pressed.");
-                // The custom ClickGUI screen will be connected in the next implementation step.
+                if (client.gui.screen() instanceof VoidexScreen) {
+                    client.gui.setScreen(null);
+                } else {
+                    client.gui.setScreen(new VoidexScreen());
+                }
             }
         });
 
-        LOGGER.info("VOIDEX client initialized. Press Right Control to open the ClickGUI (coming next).");
+        LOGGER.info("VOIDEX client initialized. Press Right Control to open the ClickGUI.");
     }
 }
