@@ -70,6 +70,14 @@ public final class VoidexClient implements ClientModInitializer {
             y += 17;
         }
 
+        if (VoidexModules.PING.isEnabled()) {
+            var connection = client.getConnection();
+            var playerInfo = connection == null ? null : connection.getPlayerInfo(client.player.getUUID());
+            String ping = playerInfo == null ? "--" : playerInfo.getLatency() + " ms";
+            drawHudLine(graphics, "PING  " + ping, y, 120);
+            y += 17;
+        }
+
         if (VoidexModules.COORDINATES.isEnabled()) {
             var position = client.player.blockPosition();
             String coordinates = "XYZ  " + position.getX() + "  " + position.getY() + "  " + position.getZ();
