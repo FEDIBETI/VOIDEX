@@ -3,7 +3,7 @@
   "id": "voidex",
   "version": "${version}",
   "name": "VOIDEX",
-  "description": "A sleek, modular Minecraft client HUD and ClickGUI.",
+  "description": "A sleek, modular Minecraft client HUD and ClickGUI, with a custom Mod Menu icon.",
   "authors": ["FEDIBETI"],
   "contact": {
     "sources": "https://github.com/FEDIBETI/VOIDEX"
