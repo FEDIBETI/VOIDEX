@@ -99,6 +99,20 @@ public final class VoidexScreen extends Screen {
         graphics.text(this.font, Component.literal("RCTRL  •  TOGGLE MENU"), left + 16, top + panelHeight - 22, 0xFF777183, false);
     }
 
+    private static int enabledCount(ModuleCategory category) {
+        int count = 0;
+        for (Module module : VoidexModules.MANAGER.getModules(category)) {
+            if (module.isEnabled()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static int modulesCount(ModuleCategory category) {
+        return VoidexModules.MANAGER.getModules(category).size();
+    }
+
     @Override
     public boolean isPauseScreen() {
         return false;
