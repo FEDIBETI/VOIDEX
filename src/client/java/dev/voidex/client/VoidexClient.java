@@ -13,6 +13,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,18 +66,56 @@ public final class VoidexClient implements ClientModInitializer {
 
         int y = 8;
         if (VoidexModules.FPS.isEnabled()) {
-            graphics.fill(7, y - 3, 112, y + 11, 0x990D0B16);
-            graphics.fill(7, y - 3, 9, y + 11, 0xFF9B5CFF);
-            graphics.text(client.font, Component.literal("FPS  " + client.getFps()), 14, y, 0xFFFFFFFF, true);
+            drawHudLine(graphics, "FPS  " + client.getFps(), y, 105);
             y += 17;
         }
 
         if (VoidexModules.COORDINATES.isEnabled()) {
             var position = client.player.blockPosition();
             String coordinates = "XYZ  " + position.getX() + "  " + position.getY() + "  " + position.getZ();
-            graphics.fill(7, y - 3, 174, y + 11, 0x990D0B16);
-            graphics.fill(7, y - 3, 9, y + 11, 0xFF9B5CFF);
-            graphics.text(client.font, Component.literal(coordinates), 14, y, 0xFFFFFFFF, true);
+            drawHudLine(graphics, coordinates, y, 174);
+            y += 17;
         }
+
+        if (VoidexModules.ARMOR_STATUS.isEnabled()) {
+            EquipmentSlot[] armorSlots = {
+                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+            };
+            String[] labels = {"HELM", "CHEST", "LEGS", "BOOTS"};
+            boolean hasArmor = false;
+
+            for (int i = 0; i < armorSlots.length; i++) {
+                ItemStack stack = client.player.getItemBySlot(armorSlots[i]);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+
+                hasArmor = true;
+                String durability = stack.isDamageableItem()
+                        ? (stack.getMaxDamage() - stack.getDamageValue()) + "/" + stack.getMaxDamage()
+                        : "UNBREAKABLE";
+                int width = Math.max(130, client.font.width(labels[i] + "  " + durability) + 18);
+                drawHudLine(graphics, labels[i] + "  " + durability, y, width);
+                y += 16;
+            }
+
+            if (!hasArmor) {
+                drawHudLine(graphics, "ARMOR  NONE EQUIPPED", y, 150);
+                y += 17;
+            }
+        }
+
+        if (VoidexModules.FOOD_STATS.isEnabled()) {
+            var food = client.player.getFoodData();
+            String hunger = "FOOD  " + food.getFoodLevel() + "/20";
+            String saturation = "SAT  " + String.format(java.util.Locale.ROOT, "%.1f", food.getSaturationLevel());
+            drawHudLine(graphics, hunger + "   " + saturation, y, 190);
+        }
+    }
+
+    private static void drawHudLine(GuiGraphicsExtractor graphics, String text, int y, int width) {
+        graphics.fill(7, y - 3, 7 + width, y + 11, 0x990D0B16);
+        graphics.fill(7, y - 3, 9, y + 11, 0xFF9B5CFF);
+        graphics.text(Minecraft.getInstance().font, Component.literal(text), 14, y, 0xFFFFFFFF, true);
     }
 }
