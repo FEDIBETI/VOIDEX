@@ -113,6 +113,12 @@ public final class VoidexClient implements ClientModInitializer {
             }
         }
 
+        if (VoidexModules.FACING.isEnabled()) {
+            String facing = client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
+            drawHudLine(graphics, "FACING  " + facing, y, 125);
+            y += 17;
+        }
+
         if (VoidexModules.CLOCK.isEnabled()) {
             String time = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
             drawHudLine(graphics, "TIME  " + time, y, 105);
