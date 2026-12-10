@@ -36,6 +36,12 @@ public final class VoidexModules {
             ModuleCategory.HUD
     ) { };
 
+    public static final Module CLOCK = new Module(
+            "Clock",
+            "Displays the current local time on your HUD.",
+            ModuleCategory.HUD
+    ) { };
+
     public static final Module FULLBRIGHT = new Module(
             "Fullbright",
             "Temporarily sets Minecraft brightness to its maximum.",
@@ -73,6 +79,7 @@ public final class VoidexModules {
         MANAGER.register(COORDINATES);
         MANAGER.register(ARMOR_STATUS);
         MANAGER.register(FOOD_STATS);
+        MANAGER.register(CLOCK);
         MANAGER.register(FULLBRIGHT);
     }
 }
