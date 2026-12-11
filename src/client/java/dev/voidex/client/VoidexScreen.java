@@ -3,7 +3,7 @@ package dev.voidex.client;
 import dev.voidex.module.Module;
 import dev.voidex.module.ModuleCategory;
 import dev.voidex.module.VoidexModules;
-import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -243,7 +243,7 @@ public final class VoidexScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubleClick) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
         int panelWidth = Math.min(Math.max(520, windowWidth), this.width - 20);
         int panelHeight = Math.min(Math.max(340, windowHeight), this.height - 20);
         int left = (this.width - panelWidth) / 2;
@@ -261,7 +261,7 @@ public final class VoidexScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+    public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
         if (resizing && click.button() == 0) {
             resizeDeltaX += (int) deltaX;
             resizeDeltaY += (int) deltaY;
@@ -271,12 +271,12 @@ public final class VoidexScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         if (resizing) {
             resizing = false;
             windowWidth = Math.max(520, Math.min(this.width - 20, startWidth + resizeDeltaX));
             windowHeight = Math.max(340, Math.min(this.height - 20, startHeight + resizeDeltaY));
-            clearAndInit();
+            rebuildWidgets();
             return true;
         }
         return super.mouseReleased(click);
