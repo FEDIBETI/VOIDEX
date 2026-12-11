@@ -3,6 +3,7 @@ package dev.voidex.client;
 import dev.voidex.module.Module;
 import dev.voidex.module.ModuleCategory;
 import dev.voidex.module.VoidexModules;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -25,15 +26,15 @@ public final class VoidexScreen extends Screen {
     private final ModuleCategory selectedCategory;
     private final String selectedModuleName;
     private final String searchQuery;
-    private final int windowWidth;
-    private final int windowHeight;
+    private int windowWidth;
+    private int windowHeight;
 
     private EditBox searchBox;
     private boolean resizing;
-    private int resizeStartX;
-    private int resizeStartY;
     private int startWidth;
     private int startHeight;
+    private int resizeDeltaX;
+    private int resizeDeltaY;
 
     public VoidexScreen() {
         this(ModuleCategory.HUD, null, "", 720, 440);
@@ -242,39 +243,43 @@ public final class VoidexScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubleClick) {
         int panelWidth = Math.min(Math.max(520, windowWidth), this.width - 20);
         int panelHeight = Math.min(Math.max(340, windowHeight), this.height - 20);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
-        if (button == 0 && mouseX >= left + panelWidth - 12 && mouseY >= top + panelHeight - 12) {
+        if (click.button() == 0 && click.x() >= left + panelWidth - 12
+                && click.y() >= top + panelHeight - 12) {
             resizing = true;
-            resizeStartX = (int) mouseX;
-            resizeStartY = (int) mouseY;
             startWidth = panelWidth;
             startHeight = panelHeight;
+            resizeDeltaX = 0;
+            resizeDeltaY = 0;
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (resizing && button == 0) {
-            // Size is retained when the screen is reopened; the window remains centered.
-            int newWidth = Math.max(520, Math.min(this.width - 20, startWidth + (int) mouseX - resizeStartX));
-            int newHeight = Math.max(340, Math.min(this.height - 20, startHeight + (int) mouseY - resizeStartY));
-            this.minecraft.gui.setScreen(new VoidexScreen(selectedCategory, selectedModuleName,
-                    currentSearch(), newWidth, newHeight));
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        if (resizing && click.button() == 0) {
+            resizeDeltaX += (int) deltaX;
+            resizeDeltaY += (int) deltaY;
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(click, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        resizing = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(Click click) {
+        if (resizing) {
+            resizing = false;
+            windowWidth = Math.max(520, Math.min(this.width - 20, startWidth + resizeDeltaX));
+            windowHeight = Math.max(340, Math.min(this.height - 20, startHeight + resizeDeltaY));
+            clearAndInit();
+            return true;
+        }
+        return super.mouseReleased(click);
     }
 
     @Override
