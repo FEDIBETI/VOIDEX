@@ -72,17 +72,13 @@ public final class VoidexScreen extends Screen {
         addCategoryButton("PLAYER", ModuleCategory.PLAYER, left + 14, top + 226, sidebarWidth - 28);
         addCategoryButton("MISC", ModuleCategory.MISC, left + 14, top + 262, sidebarWidth - 28);
 
-        addRenderableWidget(Button.builder(Component.literal("CHANGE THEME"),
-                button -> { /* reserved for a real theme settings page */ })
-                .bounds(left + 14, top + panelHeight - 56, sidebarWidth - 28, 28).build());
-
         List<Module> modules = filteredModules();
         int columns = contentWidth >= 690 ? 3 : 2;
         int gap = 12;
         int cardWidth = (contentWidth - gap * (columns - 1)) / columns;
-        int cardHeight = 112;
-        int cardStep = cardHeight + 12;
-        int gridTop = top + 116;
+        int cardHeight = panelHeight < 600 ? 90 : 112;
+        int cardStep = cardHeight + 10;
+        int gridTop = top + 132;
         int availableBottom = top + panelHeight - 54;
         int maxRows = Math.max(1, (availableBottom - gridTop + 12) / cardStep);
         int visibleCount = Math.min(modules.size(), maxRows * columns);
@@ -96,12 +92,12 @@ public final class VoidexScreen extends Screen {
 
             addRenderableWidget(Button.builder(Component.literal("SETTINGS  ›"),
                     button -> open(category, module.getName(), searchBox.getValue()))
-                    .bounds(x + cardWidth - 106, y + 78, 98, 24).build());
+                    .bounds(x + cardWidth - 106, y + (cardHeight - 34), 98, 22).build());
             addRenderableWidget(Button.builder(Component.literal(module.isEnabled() ? "DISABLE" : "ENABLE"),
                     button -> {
                         module.toggle();
                         open(category, null, searchBox.getValue());
-                    }).bounds(x + 8, y + 78, 86, 24).build());
+                    }).bounds(x + 8, y + (cardHeight - 34), 86, 22).build());
         }
     }
 
@@ -216,8 +212,8 @@ public final class VoidexScreen extends Screen {
             int columns = contentWidth >= 690 ? 3 : 2;
             int gap = 12;
             int cardWidth = (contentWidth - gap * (columns - 1)) / columns;
-            int cardHeight = 112;
-            int cardStep = cardHeight + 12;
+            int cardHeight = panelHeight < 600 ? 90 : 112;
+            int cardStep = cardHeight + 10;
             int gridTop = top + 132;
             int availableBottom = top + panelHeight - 54;
             int maxRows = Math.max(1, (availableBottom - gridTop + 12) / cardStep);
