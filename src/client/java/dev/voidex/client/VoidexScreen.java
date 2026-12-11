@@ -14,118 +14,122 @@ import java.util.List;
 import java.util.Locale;
 
 public final class VoidexScreen extends Screen {
-    private static final int BG = 0xF20A0D16;
-    private static final int SIDEBAR = 0xFF0D111C;
-    private static final int PANEL = 0xFF151B29;
-    private static final int CARD = 0xFF1D2638;
-    private static final int CARD_HOVER = 0xFF26334A;
-    private static final int TEXT = 0xFFF0F4FC;
-    private static final int MUTED = 0xFF9AAAC0;
-    private static final int ACCENT = 0xFF39A8FF;
-    private static final int LINE = 0xFF2B3A50;
+    private static final int BACKDROP = 0x9904070D;
+    private static final int WINDOW = 0xFF11101B;
+    private static final int SIDEBAR = 0xFF0C0B14;
+    private static final int SURFACE = 0xFF211B2D;
+    private static final int SURFACE_ALT = 0xFF191522;
+    private static final int BORDER = 0xFF393044;
+    private static final int TEXT = 0xFFF5F0FA;
+    private static final int MUTED = 0xFFAAA1B8;
+    private static final int ACCENT = 0xFFAA78FF;
+    private static final int ACCENT_DARK = 0xFF7046B5;
+    private static final int GREEN = 0xFF8BD6B0;
 
     private final ModuleCategory category;
     private final String selectedModuleName;
-    private final String searchQuery;
+    private final String initialQuery;
     private EditBox searchBox;
 
     public VoidexScreen() {
         this(null, null, "");
     }
 
-    private VoidexScreen(ModuleCategory category, String selectedModuleName, String searchQuery) {
+    private VoidexScreen(ModuleCategory category, String selectedModuleName, String query) {
         super(Component.literal("VOIDEX"));
         this.category = category;
         this.selectedModuleName = selectedModuleName;
-        this.searchQuery = searchQuery;
+        this.initialQuery = query;
     }
 
     @Override
     protected void init() {
-        int panelWidth = Math.min(1120, this.width - 32);
-        int panelHeight = Math.min(690, this.height - 32);
+        int panelWidth = Math.min(1180, this.width - 28);
+        int panelHeight = Math.min(760, this.height - 28);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
-        int sidebarWidth = Math.max(148, Math.min(176, panelWidth / 6));
-        int contentLeft = left + sidebarWidth + 28;
-        int contentRight = left + panelWidth - 28;
-        int contentWidth = contentRight - contentLeft;
+        int side = Math.max(132, Math.min(176, panelWidth / 5));
+        int cx = left + side + 28;
+        int right = left + panelWidth - 26;
+        int contentWidth = right - cx;
+
+        addRenderableWidget(Button.builder(Component.literal("ALL MODULES"),
+                b -> open(null, null, currentQuery())).bounds(left + 12, top + 112, side - 24, 28).build());
+        addCategory("HUD", ModuleCategory.HUD, left, top, side);
+        addCategory("VISUALS", ModuleCategory.VISUALS, left, top, side);
+        addCategory("PLAYER", ModuleCategory.PLAYER, left, top, side);
+        addCategory("MISC", ModuleCategory.MISC, left, top, side);
 
         if (selectedModuleName != null) {
-            addDetailWidgets(contentLeft, contentRight, top, panelHeight);
+            addRenderableWidget(Button.builder(Component.literal("←  BACK TO MODULES"),
+                    b -> open(category, null, currentQuery()))
+                    .bounds(cx, top + 104, 150, 28).build());
+            Module selected = selectedModule();
+            if (selected != null) {
+                addRenderableWidget(Button.builder(Component.literal(selected.isEnabled()
+                                ? "DISABLE MODULE" : "ENABLE MODULE"),
+                        b -> {
+                            selected.toggle();
+                            open(category, selected.getName(), currentQuery());
+                        }).bounds(cx, top + 250, 160, 32).build());
+            }
             return;
         }
 
-        searchBox = new EditBox(this.font, contentRight - 246, top + 22, 246, 26,
+        searchBox = new EditBox(this.font, right - 270, top + 28, 270, 26,
                 Component.literal("Search modules"));
         searchBox.setHint(Component.literal("Search modules..."));
         searchBox.setMaxLength(48);
-        searchBox.setValue(searchQuery);
+        searchBox.setValue(initialQuery);
         addRenderableWidget(searchBox);
-        addRenderableWidget(Button.builder(Component.literal("GO"),
-                button -> open(category, null, searchBox.getValue()))
-                .bounds(contentRight - 62, top + 54, 62, 22).build());
-
-        addCategoryButton("ALL MODULES", null, left + 14, top + 118, sidebarWidth - 28);
-        addCategoryButton("HUD", ModuleCategory.HUD, left + 14, top + 154, sidebarWidth - 28);
-        addCategoryButton("VISUALS", ModuleCategory.VISUALS, left + 14, top + 190, sidebarWidth - 28);
-        addCategoryButton("PLAYER", ModuleCategory.PLAYER, left + 14, top + 226, sidebarWidth - 28);
-        addCategoryButton("MISC", ModuleCategory.MISC, left + 14, top + 262, sidebarWidth - 28);
+        addRenderableWidget(Button.builder(Component.literal("SEARCH"),
+                b -> open(category, null, searchBox.getValue()))
+                .bounds(right - 104, top + 60, 104, 24).build());
 
         List<Module> modules = filteredModules();
-        int columns = contentWidth >= 690 ? 3 : 2;
         int gap = 12;
+        int columns = contentWidth >= 690 ? 3 : contentWidth >= 430 ? 2 : 1;
         int cardWidth = (contentWidth - gap * (columns - 1)) / columns;
-        int cardHeight = panelHeight < 600 ? 90 : 112;
-        int cardStep = cardHeight + 10;
-        int gridTop = top + 132;
-        int availableBottom = top + panelHeight - 54;
-        int maxRows = Math.max(1, (availableBottom - gridTop + 12) / cardStep);
-        int visibleCount = Math.min(modules.size(), maxRows * columns);
+        int cardHeight = panelHeight < 540 ? 88 : 104;
+        int step = cardHeight + 12;
+        int gridTop = top + 148;
+        int bottom = top + panelHeight - 48;
+        int rows = Math.max(1, (bottom - gridTop + 12) / step);
+        int visible = Math.min(modules.size(), rows * columns);
 
-        for (int i = 0; i < visibleCount; i++) {
+        for (int i = 0; i < visible; i++) {
             Module module = modules.get(i);
-            int col = i % columns;
-            int row = i / columns;
-            int x = contentLeft + col * (cardWidth + gap);
-            int y = gridTop + row * cardStep;
-
-            addRenderableWidget(Button.builder(Component.literal("SETTINGS  ›"),
-                    button -> open(category, module.getName(), searchBox.getValue()))
-                    .bounds(x + cardWidth - 106, y + (cardHeight - 34), 98, 22).build());
-            addRenderableWidget(Button.builder(Component.literal(module.isEnabled() ? "DISABLE" : "ENABLE"),
-                    button -> {
+            int x = cx + (i % columns) * (cardWidth + gap);
+            int y = gridTop + (i / columns) * step;
+            addRenderableWidget(Button.builder(Component.literal(module.isEnabled() ? "ON" : "OFF"),
+                    b -> {
                         module.toggle();
-                        open(category, null, searchBox.getValue());
-                    }).bounds(x + 8, y + (cardHeight - 34), 86, 22).build());
+                        open(category, null, currentQuery());
+                    }).bounds(x + cardWidth - 62, y + cardHeight - 31, 52, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("DETAILS  ›"),
+                    b -> open(category, module.getName(), currentQuery()))
+                    .bounds(x + 10, y + cardHeight - 31, 82, 22).build());
         }
     }
 
-    private void addCategoryButton(String label, ModuleCategory target, int x, int y, int width) {
+    private void addCategory(String label, ModuleCategory target, int left, int top, int side) {
+        int y = switch (target) {
+            case HUD -> top + 148;
+            case VISUALS -> top + 184;
+            case PLAYER -> top + 220;
+            case MISC -> top + 256;
+        };
         addRenderableWidget(Button.builder(Component.literal(label),
-                button -> open(target, null, searchBox == null ? searchQuery : searchBox.getValue()))
-                .bounds(x, y, width, 28).build());
+                b -> open(target, null, currentQuery()))
+                .bounds(left + 12, y, side - 24, 28).build());
     }
 
-    private void addDetailWidgets(int contentLeft, int contentRight, int top, int panelHeight) {
-        Module selected = selectedModule();
-        if (selected == null) {
-            open(category, null, searchQuery);
-            return;
-        }
-        addRenderableWidget(Button.builder(Component.literal("←  ALL MODULES"),
-                button -> open(category, null, searchQuery))
-                .bounds(contentLeft, top + 22, 128, 28).build());
-        addRenderableWidget(Button.builder(Component.literal(selected.isEnabled()
-                        ? "DISABLE MODULE" : "ENABLE MODULE"),
-                button -> {
-                    selected.toggle();
-                    open(category, selected.getName(), searchQuery);
-                }).bounds(contentLeft, top + 220, 164, 32).build());
+    private String currentQuery() {
+        return searchBox == null ? initialQuery : searchBox.getValue();
     }
 
     private List<Module> filteredModules() {
-        String query = searchQuery.toLowerCase(Locale.ROOT).trim();
+        String query = initialQuery.toLowerCase(Locale.ROOT).trim();
         List<Module> result = new ArrayList<>();
         for (Module module : VoidexModules.MANAGER.getModules()) {
             if (category != null && module.getCategory() != category) continue;
@@ -153,112 +157,126 @@ public final class VoidexScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-        int panelWidth = Math.min(1120, this.width - 32);
-        int panelHeight = Math.min(690, this.height - 32);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int panelWidth = Math.min(1180, this.width - 28);
+        int panelHeight = Math.min(760, this.height - 28);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
-        int sidebarWidth = Math.max(148, Math.min(176, panelWidth / 6));
-        int contentLeft = left + sidebarWidth + 28;
-        int contentRight = left + panelWidth - 28;
-        int contentWidth = contentRight - contentLeft;
+        int side = Math.max(132, Math.min(176, panelWidth / 5));
+        int cx = left + side + 28;
+        int right = left + panelWidth - 26;
+        int contentWidth = right - cx;
 
-        graphics.fill(0, 0, this.width, this.height, 0x88000000);
-        graphics.fill(left - 2, top - 2, left + panelWidth + 2, top + panelHeight + 2, 0xFF05070C);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, BG);
-        graphics.fill(left, top, left + sidebarWidth, top + panelHeight, SIDEBAR);
-        graphics.fill(left, top, left + panelWidth, top + 4, ACCENT);
-        graphics.fill(left + sidebarWidth, top, left + sidebarWidth + 1, top + panelHeight, LINE);
-        graphics.fill(contentLeft, top + 94, contentRight, top + 95, LINE);
-        super.extractRenderState(graphics);
+        g.fill(0, 0, this.width, this.height, BACKDROP);
+        g.fill(left - 2, top - 2, left + panelWidth + 2, top + panelHeight + 2, 0xFF05040A);
+        g.fill(left, top, left + panelWidth, top + panelHeight, WINDOW);
+        g.fill(left, top, left + side, top + panelHeight, SIDEBAR);
+        g.fill(left, top, left + panelWidth, top + 5, ACCENT);
+        g.fill(left + side, top, left + side + 1, top + panelHeight, BORDER);
+        g.fill(cx, top + 94, right, top + 95, BORDER);
+        super.extractRenderState(g);
 
-        graphics.text(this.font, Component.literal("V"), left + 22, top + 28, ACCENT, true);
-        graphics.text(this.font, Component.literal("VOIDEX"), left + 42, top + 26, TEXT, true);
-        graphics.text(this.font, Component.literal("CLIENT"), left + 42, top + 42, MUTED, false);
-        graphics.text(this.font, Component.literal("MODULE CONTROL"), contentLeft, top + 26, TEXT, true);
-        graphics.text(this.font, Component.literal("A modular Minecraft client"),
-                contentLeft, top + 45, MUTED, false);
-        graphics.text(this.font, Component.literal("ACTIVE  " + activeCount() + " / "
-                + VoidexModules.MANAGER.getModules().size()), contentLeft, top + 70, ACCENT, true);
+        g.text(this.font, Component.literal("V"), left + 24, top + 28, ACCENT, true);
+        g.text(this.font, Component.literal("VOIDEX"), left + 24, top + 58, TEXT, true);
+        g.text(this.font, Component.literal("CLIENT"), left + 24, top + 76, MUTED, false);
+        g.text(this.font, Component.literal("MODULE CONTROL"),
+                cx, top + 28, TEXT, true);
+        g.text(this.font, Component.literal("A cleaner way to manage your client"),
+                cx, top + 48, MUTED, false);
+        g.text(this.font, Component.literal("ACTIVE  " + activeCount() + " / "
+                + VoidexModules.MANAGER.getModules().size()), cx, top + 70, ACCENT, true);
 
         if (selectedModuleName != null) {
-            Module selected = selectedModule();
-            if (selected != null) {
-                graphics.text(this.font, Component.literal(selected.getName()),
-                        contentLeft, top + 112, TEXT, true);
-                graphics.text(this.font, Component.literal(selected.getCategory()
-                        .getDisplayName().toUpperCase(Locale.ROOT) + " MODULE"),
-                        contentLeft, top + 134, ACCENT, false);
-                graphics.fill(contentLeft, top + 164, contentRight, top + 165, LINE);
-                graphics.text(this.font, Component.literal("OVERVIEW"),
-                        contentLeft, top + 188, MUTED, true);
-                drawWrapped(graphics, selected.getDescription(), contentLeft, top + 210,
-                        Math.max(120, contentWidth - 24));
-                graphics.text(this.font, Component.literal("MODULE STATE"),
-                        contentLeft, top + 278, MUTED, true);
-                graphics.text(this.font, Component.literal(selected.isEnabled() ? "ENABLED" : "DISABLED"),
-                        contentLeft, top + 300, selected.isEnabled() ? ACCENT : MUTED, true);
-                graphics.text(this.font, Component.literal("This module has no additional configurable options yet."),
-                        contentLeft, top + 350, MUTED, false);
-            }
+            drawDetails(g, cx, right, top, panelHeight);
         } else {
-            graphics.text(this.font, Component.literal(category == null ? "ALL MODULES"
+            g.text(this.font, Component.literal(category == null ? "ALL MODULES"
                     : category.getDisplayName().toUpperCase(Locale.ROOT)),
-                    contentLeft, top + 108, TEXT, true);
-            graphics.text(this.font, Component.literal(filteredModules().size() + " MODULES"),
-                    contentRight - 74, top + 108, MUTED, false);
+                    cx, top + 112, TEXT, true);
+            g.text(this.font, Component.literal(filteredModules().size() + " AVAILABLE"),
+                    right - 92, top + 112, MUTED, false);
 
             List<Module> modules = filteredModules();
-            int columns = contentWidth >= 690 ? 3 : 2;
             int gap = 12;
+            int columns = contentWidth >= 690 ? 3 : contentWidth >= 430 ? 2 : 1;
             int cardWidth = (contentWidth - gap * (columns - 1)) / columns;
-            int cardHeight = panelHeight < 600 ? 90 : 112;
-            int cardStep = cardHeight + 10;
-            int gridTop = top + 132;
-            int availableBottom = top + panelHeight - 54;
-            int maxRows = Math.max(1, (availableBottom - gridTop + 12) / cardStep);
-            int visibleCount = Math.min(modules.size(), maxRows * columns);
+            int cardHeight = panelHeight < 540 ? 88 : 104;
+            int step = cardHeight + 12;
+            int gridTop = top + 148;
+            int bottom = top + panelHeight - 48;
+            int rows = Math.max(1, (bottom - gridTop + 12) / step);
+            int visible = Math.min(modules.size(), rows * columns);
 
-            for (int i = 0; i < visibleCount; i++) {
+            for (int i = 0; i < visible; i++) {
                 Module module = modules.get(i);
-                int col = i % columns;
-                int row = i / columns;
-                int x = contentLeft + col * (cardWidth + gap);
-                int y = gridTop + row * cardStep;
-                graphics.fill(x, y, x + cardWidth, y + cardHeight, CARD);
-                graphics.fill(x, y, x + cardWidth, y + 3,
-                        module.isEnabled() ? ACCENT : LINE);
-                graphics.text(this.font, Component.literal(module.getName()),
-                        x + 12, y + 13, TEXT, true);
-                graphics.text(this.font, Component.literal(module.getCategory()
-                        .getDisplayName().toUpperCase(Locale.ROOT)),
-                        x + 12, y + 31, MUTED, false);
-                graphics.text(this.font, Component.literal(module.isEnabled() ? "● ACTIVE" : "○ INACTIVE"),
-                        x + 12, y + 54, module.isEnabled() ? ACCENT : MUTED, false);
+                int x = cx + (i % columns) * (cardWidth + gap);
+                int y = gridTop + (i / columns) * step;
+                g.fill(x, y, x + cardWidth, y + cardHeight, SURFACE);
+                g.fill(x, y, x + cardWidth, y + 3, module.isEnabled() ? ACCENT : BORDER);
+                g.text(this.font, Component.literal(module.getName()), x + 12, y + 12, TEXT, true);
+                g.text(this.font, Component.literal(module.getCategory().getDisplayName().toUpperCase(Locale.ROOT)),
+                        x + 12, y + 30, MUTED, false);
+                String description = module.getDescription();
+                if (this.font.width(description) > cardWidth - 24) {
+                    while (!description.isEmpty() && this.font.width(description + "...") > cardWidth - 24) {
+                        description = description.substring(0, description.length() - 1);
+                    }
+                    description += "...";
+                }
+                g.text(this.font, Component.literal(description), x + 12, y + 48, MUTED, false);
+                g.fill(x + cardWidth - 66, y + cardHeight - 35,
+                        x + cardWidth - 10, y + cardHeight - 9,
+                        module.isEnabled() ? 0xFF392A50 : SURFACE_ALT);
+                g.text(this.font, Component.literal(module.isEnabled() ? "ACTIVE" : "OFF"),
+                        x + cardWidth - 58, y + cardHeight - 27,
+                        module.isEnabled() ? ACCENT : MUTED, true);
             }
             if (modules.isEmpty()) {
-                graphics.text(this.font, Component.literal("No modules match that search."),
-                        contentLeft + 8, gridTop + 18, MUTED, false);
-            } else if (visibleCount < modules.size()) {
-                graphics.text(this.font, Component.literal("Showing " + visibleCount + " of "
-                        + modules.size() + " modules. Choose a category to narrow the list."),
-                        contentLeft, top + panelHeight - 34, MUTED, false);
+                g.text(this.font, Component.literal("NO MATCHING MODULES"),
+                        cx + 8, gridTop + 18, MUTED, true);
+                g.text(this.font, Component.literal("Try another search or select a different category."),
+                        cx + 8, gridTop + 38, MUTED, false);
+            } else if (visible < modules.size()) {
+                g.text(this.font, Component.literal("Showing " + visible + " of " + modules.size()
+                        + " modules. Narrow the list using categories or search."),
+                        cx, top + panelHeight - 30, MUTED, false);
             }
         }
 
-        graphics.text(this.font, Component.literal("RIGHT CONTROL  •  CLOSE"),
-                contentLeft, top + panelHeight - 28, MUTED, false);
-        graphics.text(this.font, Component.literal("VOIDEX  /  0.6.0-BETA"),
-                contentRight - 132, top + panelHeight - 28, MUTED, false);
+        g.text(this.font, Component.literal("RIGHT CONTROL  •  CLOSE"),
+                cx, top + panelHeight - 26, MUTED, false);
+        g.text(this.font, Component.literal("VOIDEX  /  0.6.0-BETA"),
+                right - 132, top + panelHeight - 26, MUTED, false);
     }
 
-    private void drawWrapped(GuiGraphicsExtractor graphics, String value, int x, int y, int maxWidth) {
+    private void drawDetails(GuiGraphicsExtractor g, int cx, int right, int top, int panelHeight) {
+        Module selected = selectedModule();
+        if (selected == null) return;
+        g.text(this.font, Component.literal("MODULE DETAILS"), cx, top + 112, TEXT, true);
+        g.fill(cx, top + 144, right, top + 145, BORDER);
+        g.fill(cx, top + 164, right, top + 310, SURFACE);
+        g.fill(cx, top + 164, cx + 4, top + 310, ACCENT);
+        g.text(this.font, Component.literal(selected.getName()), cx + 20, top + 184, TEXT, true);
+        g.text(this.font, Component.literal(selected.getCategory().getDisplayName().toUpperCase(Locale.ROOT)),
+                cx + 20, top + 207, ACCENT, false);
+        g.text(this.font, Component.literal("DESCRIPTION"), cx + 20, top + 242, MUTED, true);
+        drawWrapped(g, selected.getDescription(), cx + 20, top + 262, right - cx - 40);
+        g.text(this.font, Component.literal("CURRENT STATE"), cx, top + 342, MUTED, true);
+        g.text(this.font, Component.literal(selected.isEnabled() ? "ENABLED" : "DISABLED"),
+                cx, top + 364, selected.isEnabled() ? GREEN : MUTED, true);
+        g.text(this.font, Component.literal("CONFIGURATION"), cx, top + 408, MUTED, true);
+        g.text(this.font, Component.literal("This module currently has no extra settings."),
+                cx, top + 430, TEXT, false);
+        g.text(this.font, Component.literal("The module toggle above controls its actual state."),
+                cx, top + 450, MUTED, false);
+    }
+
+    private void drawWrapped(GuiGraphicsExtractor g, String value, int x, int y, int maxWidth) {
         StringBuilder line = new StringBuilder();
         int lineY = y;
         for (String word : value.split(" ")) {
             String candidate = line.isEmpty() ? word : line + " " + word;
             if (this.font.width(candidate) > maxWidth && !line.isEmpty()) {
-                graphics.text(this.font, Component.literal(line.toString()), x, lineY, 0xFFCBD5E4, false);
+                g.text(this.font, Component.literal(line.toString()), x, lineY, TEXT, false);
                 lineY += 14;
                 line.setLength(0);
                 line.append(word);
@@ -267,7 +285,7 @@ public final class VoidexScreen extends Screen {
                 line.append(word);
             }
         }
-        if (!line.isEmpty()) graphics.text(this.font, Component.literal(line.toString()), x, lineY, 0xFFCBD5E4, false);
+        if (!line.isEmpty()) g.text(this.font, Component.literal(line.toString()), x, lineY, TEXT, false);
     }
 
     @Override
