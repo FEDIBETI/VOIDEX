@@ -8,7 +8,7 @@ This page records published VOIDEX releases. Planned versions are listed separat
 **Minecraft:** Java Edition 26.3  
 **Mod loader:** Fabric
 
-This is the first public beta of VOIDEX.
+This was the first public beta of VOIDEX.
 
 ### Features
 
@@ -21,37 +21,38 @@ This is the first public beta of VOIDEX.
 - Added the Speed display.
 - Added the Facing Direction display.
 - Added the Clock module.
-
-### Interface and presentation
-
-- Introduced the dark charcoal interface with purple accents.
 - Added VOIDEX branding and a custom mod icon.
-- Added icon metadata for Mod Menu to display the mod icon.
 
 ### Compatibility
 
 - Minecraft Java Edition 26.3.
 - Fabric Loader 0.20.1 or newer.
 - Java 25 or newer.
-- Fabric API required.
+- Matching Fabric API required.
 
-### Beta note
+## Planned: v0.6.0 (BETA)
 
-This is an early beta release. Features may need further in-game testing, and bugs may occur. Please report issues through the repository's GitHub Issues page.
+**Target Minecraft version:** Java Edition 26.4  
+**Status:** In development; not released.
 
-**Downloads:** [VOIDEX 0.5.0 (BETA)](https://github.com/FEDIBETI/VOIDEX/releases/tag/v0.5.0-beta)
+### Intended focus
 
-## Planned versions
+- Migrate the project from Minecraft 26.3 to 26.4.
+- Update Fabric API and metadata compatibility.
+- Resolve any Minecraft 26.4 GUI or rendering API changes.
+- Finish and verify the Eclipse ClickGUI redesign with Electric Blue accents.
+- Improve search, module settings, themes, resizing, and animations.
+- Build and test the mod in-game before publishing.
 
-The following are development ideas, not promises or published releases. The scope and version numbers may change.
+A successful CI build confirms compilation only. The update should not be marked released until the artifact is built, tested in-game, and published.
+
+## Future roadmap
 
 | Version | Intended focus |
 | --- | --- |
-| 0.5.1 BETA | ClickGUI polish and bug fixes |
-| 0.6.0 BETA | HUD improvements and customization |
 | 0.7.0 BETA | Additional modules |
 | 0.8.0 BETA | Settings and quality-of-life improvements |
 | 0.9.0 BETA | Beta stabilization and final polish |
 | 1.0.0 | First stable release |
 
-A version should only be marked released after its build and release are published.
+Planned scope and version numbers may change.
