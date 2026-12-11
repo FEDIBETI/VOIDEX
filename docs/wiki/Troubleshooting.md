@@ -2,10 +2,10 @@
 
 ## The game does not launch
 
-- Confirm that you're using Minecraft Java Edition 26.3.
+- Confirm that you're using Minecraft Java Edition 26.4.
 - Confirm that Fabric Loader 0.20.1 or newer is selected.
 - Make sure Java 25 or newer is being used.
-- Check that Fabric API is installed and matches the Minecraft version.
+- Install Fabric API 0.169.3+26.4 or a newer compatible 26.4 release.
 - Remove duplicate or incompatible copies of the mod from the `mods` folder.
 
 ## RCTRL does not open the menu
@@ -20,9 +20,9 @@ Ping information may not be available in some connection states, including when 
 
 The GitHub Actions artifact downloads as a ZIP archive. Extract it first, then place the JAR inside your Minecraft `mods` folder.
 
-## It works on 26.3 but not on a newer version
+## A 26.3 build does not work on 26.4
 
-That is expected for a version-specific build. The first VOIDEX build targets 26.3; compatibility with newer Minecraft releases needs its own update and testing.
+That is expected for a version-specific build. Use a VOIDEX artifact built for Minecraft 26.4.
 
 ## Still stuck?
 
