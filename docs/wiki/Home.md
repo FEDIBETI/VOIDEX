@@ -1,8 +1,8 @@
 # VOIDEX Wiki
 
-Welcome! This is the project guide for VOIDEX, a client-side Fabric mod for Minecraft: Java Edition 26.3.
+Welcome to the project guide for VOIDEX, a client-side Fabric mod for Minecraft: Java Edition.
 
-VOIDEX keeps a handful of useful readouts on screen and puts their switches in one compact menu. The first build focuses on the essentials rather than trying to do everything at once.
+VOIDEX combines a compact HUD, toggleable utility modules, and an in-game ClickGUI.
 
 ## Quick links
 
@@ -15,10 +15,10 @@ VOIDEX keeps a handful of useful readouts on screen and puts their switches in o
 ## At a glance
 
 - **Open the menu:** Right Control (RCTRL)
-- **Minecraft version:** Java Edition 26.3
+- **Current development target:** Minecraft Java Edition 26.4
 - **Mod loader:** Fabric
-- **Interface:** Dark charcoal with purple accents
+- **Interface direction:** Eclipse dark interface with Electric Blue accents
 
-The latest CI build is available from [GitHub Actions](https://github.com/FEDIBETI/VOIDEX/actions/runs/48600668063). Download the `VOIDEX` artifact from the run's Artifacts section.
+VOIDEX is being migrated from Minecraft 26.3 to 26.4. Check the [latest GitHub Actions run](https://github.com/FEDIBETI/VOIDEX/actions) for the current build status and download the artifact only after a successful run.
 
-> CI passing means the mod compiled and the artifact was uploaded. It does not mean every feature has been tested in-game yet.
+> CI passing confirms that the project compiled and the artifact was uploaded. It does not replace testing the mod in a real Minecraft installation.
