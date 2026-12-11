@@ -145,26 +145,24 @@ public final class VoidexScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int panelWidth = Math.min(Math.max(520, windowWidth), this.width - 20);
         int panelHeight = Math.min(Math.max(340, windowHeight), this.height - 20);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
         int accent = accent();
 
-        // Eclipse window shell.
         graphics.fill(left - 2, top - 2, left + panelWidth + 2, top + panelHeight + 2, accent);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, panelColor());
         graphics.fill(left, top, left + panelWidth, top + 43, sidebarColor());
         graphics.fill(left + 16, top + 41, left + panelWidth - 16, top + 42, 0x553D536B);
         graphics.fill(left + 16, top + 88, left + panelWidth - 16, top + 89, 0x553D536B);
 
-        // Animated electric-blue header accent.
         int pulse = (int) (Math.sin(System.currentTimeMillis() / 420.0) * 22.0) + 48;
         int glow = (pulse << 24) | (accent & 0x00FFFFFF);
         graphics.fill(left, top, left + panelWidth, top + 3, glow);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
 
         graphics.text(this.font, Component.literal("VOIDEX"), left + 18, top + 13, 0xFFFFFFFF, true);
         graphics.text(this.font, Component.literal("E C L I P S E   /   CLIENT INTERFACE"), left + 92, top + 15,
@@ -177,7 +175,6 @@ public final class VoidexScreen extends Screen {
         graphics.text(this.font, Component.literal("MODULES  /  " + visibleModules().size() + " RESULTS"),
                 left + 18, top + 91, 0xFF91A0B3, false);
 
-        // Selected module details panel.
         int detailsX = left + panelWidth - 232;
         int detailsY = top + 116;
         graphics.fill(detailsX, detailsY, left + panelWidth - 18, top + panelHeight - 52, cardColor());
